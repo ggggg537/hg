@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Local Expert Marketplace — with Local Login</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--muted:#6b7280;--accent:#0b5cff;--glass:rgba(255,255,255,0.6);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial}
+    *{box-sizing:border-box}html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#eef2ff);color:#071131}
+    .app{max-width:1100px;margin:20px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,#0b5cff,#6c9eff);display:grid;place-items:center;color:#fff;font-weight:700}
+    nav{display:flex;gap:8px;align-items:center}
+    nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:inherit;border:1px solid transparent}
+    nav a.active{background:var(--card);box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+    .search{display:flex;gap:8px;align-items:center}
+    .search input{padding:8px 10px;border-radius:8px;border:1px solid #e6e9ef}
+    main{margin-top:18px}.page{display:none}.page.active{display:block}
+    .hero-card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.05)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:14px}
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.05);display:flex;flex-direction:column}
+    .avatar{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center}
+    .hero-row{display:flex;gap:12px;align-items:center}
+    .meta{font-size:13px;color:var(--muted)}
+    input,textarea,button{padding:8px 10px;border-radius:8px;border:1px solid #e6e9ef}
+    button{cursor:pointer;background:var(--accent);color:#fff;border:none}
+    button:hover{opacity:0.9}
+    footer{margin-top:22px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:900px){.hero{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">LE</div>
+      <div>
+        <div style="font-weight:700">الخبير المحلي</div>
+        <div style="font-size:12px;color:var(--muted)">Local Expert Marketplace</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <a href="#" data-page="home" class="active">Home</a>
+      <a href="#" data-page="experts">Experts</a>
+      <a href="#" data-page="about">About</a>
+      <a href="#" data-page="contact">Contact</a>
+      <a href="#" data-page="auth">Login / Sign Up</a>
+    </nav>
+    <div class="search">
+      <input id="globalQ" placeholder="Search experts" />
+      <button id="searchBtn">Search</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="hero-card">
+        <h2>Find trusted local professionals</h2>
+        <p class="meta">Plumber, Electrician, Carpenter, Graphic Designer, Personal Trainer, Private Tutor.</p>
+        <div class="grid" id="homeList"></div>
+      </div>
+    </section>
+
+    <section id="experts" class="page">
+      <div class="hero-card">
+        <h2>All Experts</h2>
+        <div class="grid" id="expertsList"></div>
+      </div>
+    </section>
+
+    <section id="about" class="page">
+      <div class="hero-card">
+        <h2>About</h2>
+        <p>منصة تربط المستخدمين مع أفضل مقدمي الخدمات الموثوقين في منطقتهم بسهولة وسرعة.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="page">
+      <div class="hero-card" style="max-width:500px">
+        <h2>Contact Us</h2>
+        <form id="contactForm">
+          <input type="text" placeholder="Your name" required>
+          <input type="email" placeholder="Your email" required>
+          <textarea placeholder="Message" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="auth" class="page">
+      <div class="hero-card" style="max-width:500px">
+        <h2>Sign Up</h2>
+
+        <h4>Sign Up</h4>
+        <input id="signupName" placeholder="Name">
+        <input id="signupEmail" placeholder="Email">
+        <input id="signupPass" type="password" placeholder="Password">
+        <button id="signupBtn">Sign Up</button>
+
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer">Built by Adam Ali</footer>
+</div>
+
+<script>
+const experts = [
+  {id:1,name:'أحمد سالم',category:'Plumber',city:'Cairo',price:40,avatar:'https://images.unsplash.com/photo-1569429603303-2d6b5a1c8a42?w=400'},
+  {id:2,name:'محمد عصام',category:'Electrician',city:'Giza',price:45,avatar:'https://images.unsplash.com/photo-1541534401786-5a1f6a1f9b8b?w=400'},
+  {id:3,name:'سارة جمال',category:'Graphic Designer',city:'Alexandria',price:60,avatar:'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=400'},
+  {id:4,name:'كريم نبيل',category:'Carpenter',city:'Cairo',price:50,avatar:'https://images.unsplash.com/photo-1541529086526-6c5d1f5b5e3b?w=400'},
+  {id:5,name:'لينا صلاح',category:'Personal Trainer',city:'Giza',price:55,avatar:'https://images.unsplash.com/photo-1548923740-1d0c3f8b9a3f?w=400'},
+  {id:6,name:'هنا يوسف',category:'Private Tutor',city:'Cairo',price:30,avatar:'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=400'}
+];
+
+// Navigation
+document.querySelectorAll('nav a').forEach(a=>{
+  a.onclick=e=>{
+    e.preventDefault();
+    document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    showPage(a.dataset.page);
+  }
+});
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='home') renderHome();
+  if(id==='experts') renderExperts();
+}
+
+// Render Home
+function renderHome(){
+  const list=document.getElementById('homeList');
+  list.innerHTML='';
+  experts.forEach(e=>{
+    list.innerHTML+=`
+    <div class="card">
+      <div class="hero-row">
+        <div class="avatar" style="background-image:url('${e.avatar}')"></div>
+        <div><b>${e.name}</b><div class="meta">${e.category} • ${e.city}</div></div>
+      </div>
+      <div class="meta">$${e.price}/hour</div>
+    </div>`;
+  });
+}
+
+// Render Experts
+function renderExperts(){
+  const list=document.getElementById('expertsList');
+  list.innerHTML='';
+  experts.forEach(e=>{
+    list.innerHTML+=`
+    <div class="card">
+      <div class="hero-row">
+        <div class="avatar" style="background-image:url('${e.avatar}')"></div>
+        <div><b>${e.name}</b><div class="meta">${e.category} • ${e.city}</div></div>
+      </div>
+      <div class="meta">$${e.price}/hour</div>
+    </div>`;
+  });
+}
+
+// Contact form
+document.getElementById('contactForm').onsubmit=e=>{
+  e.preventDefault();
+  alert('Message sent! Thank you.');
+  e.target.reset();
+};
+
+// --- Local Login System ---
+let users = JSON.parse(localStorage.getItem('users') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+// Signup
+document.getElementById('signupBtn').onclick=()=>{
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pass=document.getElementById('signupPass').value.trim();
+  if(!name||!email||!pass)return alert('Fill all fields!');
+  if(users.find(u=>u.email===email))return alert('Email already exists!');
+  const user={name,email,pass};
+  users.push(user);
+  localStorage.setItem('users',JSON.stringify(users));
+  alert('Account created successfully!');
+  document.getElementById('signupName').value=document.getElementById('signupEmail').value=document.getElementById('signupPass').value='';
+};
+
+// Login
+document.getElementById('loginBtn').onclick=()=>{
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value.trim();
+  const user=users.find(u=>u.email===email && u.pass===pass);
+  if(!user)return alert('Invalid credentials!');
+  currentUser=user;
+  localStorage.setItem('currentUser',JSON.stringify(user));
+  document.getElementById('loginStatus').innerText=`Welcome ${user.name}!`;
+  updateHeader();
+  showPage('home');
+};
+
+// Logout
+function logout(){
+  localStorage.removeItem('currentUser');
+  currentUser=null;
+  updateHeader();
+  alert('Logged out successfully!');
+  showPage('home');
+}
+
+// Update header after login/logout
+function updateHeader(){
+  const nav=document.getElementById('nav');
+  const existing=document.getElementById('userDisplay');
+  if(existing)existing.remove();
+
+  if(currentUser){
+    const span=document.createElement('span');
+    span.id='userDisplay';
+    span.innerHTML=`👋 ${currentUser.name} <button id="logoutBtn" style="margin-left:8px;background:#f44336;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer">Logout</button>`;
+    nav.appendChild(span);
+    document.getElementById('logoutBtn').onclick=logout;
+  }
+}
+
+// Auto-login on page load
+if(currentUser) updateHeader();
+renderHome();
+</script>
+</body>
+</html>
